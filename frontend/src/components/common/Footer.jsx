@@ -8,9 +8,8 @@ export const Footer = () => {
   const navigate = useNavigate();
   const currentYear = new Date().getFullYear();
 
-  // Load socials and contact details from knowledge base
+  // Load public social links and identity from the knowledge base
   const { data: socialsData } = useKnowledge('socials.json');
-  const { data: contactData } = useKnowledge('contact.json');
   const { data: profile } = useKnowledge('likith-profile.json');
 
   const name = profile?.identity?.fullName || 'Likith Naidu Anumakonda';
@@ -22,7 +21,6 @@ export const Footer = () => {
   const githubUrl = getSocialUrl('github') || CONFIG.CONTACT.GITHUB;
   const linkedinUrl = getSocialUrl('linkedin') || CONFIG.CONTACT.LINKEDIN;
   const twitterUrl = getSocialUrl('x') || getSocialUrl('twitter') || CONFIG.CONTACT.X;
-  const phone = contactData?.contact?.phone || CONFIG.CONTACT.PHONE;
 
   const handleSupportClick = (e) => {
     e.preventDefault();
@@ -54,8 +52,6 @@ export const Footer = () => {
           <a href={twitterUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">X</a>
           <span aria-hidden="true">/</span>
           <a href="#contact" onClick={handleSupportClick} className="hover:text-white transition-colors">Contact</a>
-          <span aria-hidden="true">/</span>
-          <a href={`tel:${phone}`} className="hover:text-white transition-colors">Phone</a>
         </div>
       </div>
     </footer>

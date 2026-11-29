@@ -46,7 +46,7 @@ class IntentRouter:
         # 2. Return intent-based static responses if LLM bypass is desired
         if intent == "contact":
             c = self.knowledge.get("contact", {}).get("contact", {})
-            return f"You can reach Likith at {c.get('primary_email')} or call {c.get('phone')}. He is open to AI/ML engineering roles and project collaborations.", "contact"
+            return f"You can reach Likith by email at {c.get('primary_email')}. He is open to AI/ML engineering roles and project collaborations.", "contact"
         
         if intent == "youtube":
             return "You can watch Likith's project demos and piano performances on the Media Hub.", "youtube"

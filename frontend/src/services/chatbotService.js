@@ -97,7 +97,7 @@ export function getOfflineReply(text, language = 'en') {
     lowerText.includes('call')
   ) {
     return {
-      reply: `You can reach Likith at ${CONFIG.CONTACT.PRIMARY_EMAIL} or call ${CONFIG.CONTACT.PHONE}.`,
+      reply: `You can reach Likith by email at ${CONFIG.CONTACT.PRIMARY_EMAIL}.`,
       card: "contact"
     };
   }

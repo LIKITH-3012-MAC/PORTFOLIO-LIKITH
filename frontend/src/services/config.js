@@ -13,7 +13,6 @@ export const CONFIG = {
   CONTACT: {
     PRIMARY_EMAIL: "likith.anumakonda@gmail.com",
     SECONDARY_EMAIL: "likith.naidu@icloud.com",
-    PHONE: "+919440113763",
     GITHUB: "https://github.com/LIKITH-3012-MAC",
     LINKEDIN: "https://www.linkedin.com/in/likith-naidu-anumakonda/",
     INSTAGRAM: "https://www.instagram.com/likhithnaidu_anumakonda",

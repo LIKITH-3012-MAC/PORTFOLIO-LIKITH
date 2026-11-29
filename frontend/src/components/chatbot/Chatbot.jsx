@@ -9,7 +9,6 @@ import {
   MicOff, 
   ArrowUp, 
   Mail, 
-  Phone, 
   Github, 
   Linkedin, 
   Twitter, 
@@ -382,18 +381,6 @@ export const Chatbot = ({ isOpen: propIsOpen, onOpen, onClose }) => {
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-amber-500" />
                 <span className="text-[10px] text-slate-300">Email Likith</span>
-              </div>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-slate-600 group-hover:translate-x-1 transition-transform">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </a>
-            <a 
-              href={`tel:${CONFIG.CONTACT.PHONE}`} 
-              className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors group"
-            >
-              <div className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-blue-500" />
-                <span className="text-[10px] text-slate-300">Call Likith</span>
               </div>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-slate-600 group-hover:translate-x-1 transition-transform">
                 <polyline points="9 18 15 12 9 6" />
