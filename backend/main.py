@@ -1,4 +1,6 @@
 import os
+import time
+from collections import defaultdict, deque
 import json
 import asyncio
 import logging
@@ -47,20 +49,57 @@ app = FastAPI(title="Likith Portfolio API")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "https://likith-naidu-anumakonda.online")
 FRONTEND_WWW_URL = os.getenv("FRONTEND_WWW_URL", "https://www.likith-naidu-anumakonda.online")
 
+configured_origins = os.getenv("ALLOWED_ORIGINS", "")
+ALLOWED_ORIGINS = list(dict.fromkeys(
+    origin.strip().rstrip("/")
+    for origin in [FRONTEND_URL, FRONTEND_WWW_URL, *configured_origins.split(",")]
+    if origin.strip()
+))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Admin-Token", "Authorization"],
 )
 
-# Request Logging Middleware
+# Lightweight per-process rate limits for public, abuse-sensitive endpoints.
+# For multi-instance deployments, move this store to a shared Redis backend.
+_RATE_LIMITS = {
+    "/api/chat": (30, 60),
+    "/api/collab": (8, 60),
+    "/api/analytics/visit": (90, 60),
+}
+_RATE_BUCKETS = defaultdict(deque)
+
+# Request logging, rate limiting, and baseline response security headers.
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start_time = datetime.now()
+    policy = _RATE_LIMITS.get(request.url.path) if request.method == "POST" else None
+    if policy:
+        limit, window_seconds = policy
+        client_ip = request.client.host if request.client else "unknown"
+        bucket = _RATE_BUCKETS[(request.url.path, client_ip)]
+        now = time.monotonic()
+        while bucket and now - bucket[0] >= window_seconds:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            retry_after = max(1, int(window_seconds - (now - bucket[0])))
+            return JSONResponse(
+                status_code=429,
+                content={"success": False, "message": "Too many requests. Please try again shortly."},
+                headers={"Retry-After": str(retry_after)},
+            )
+        bucket.append(now)
+
     response = await call_next(request)
     duration = datetime.now() - start_time
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     logger.info(f"Method: {request.method} Path: {request.url.path} Status: {response.status_code} Duration: {duration}")
     return response
 
@@ -124,12 +163,14 @@ STYLE & FORMATTING RULES:
 llm_service = LLMService(api_key=GROQ_API_KEY, system_prompt=BASE_PROMPT)
 
 # 3.2 Admin Auth
-ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "Mahitha")
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "").strip()
 
 def get_admin_auth(x_admin_token: str = Header(None)):
     actual_token = x_admin_token.strip() if x_admin_token else ""
-    if actual_token != ADMIN_TOKEN:
-        logger.warning(f"⚠️ Unauthorized admin access attempt with token length: {len(actual_token)}")
+    if not ADMIN_TOKEN:
+        raise HTTPException(status_code=503, detail="Admin access is not configured.")
+    if not secrets.compare_digest(actual_token, ADMIN_TOKEN):
+        logger.warning(f"Unauthorized admin access attempt with token length: {len(actual_token)}")
         raise HTTPException(status_code=401, detail="Unauthorized Admin Access")
     return True
 
@@ -575,9 +616,17 @@ async def self_stream(text, card):
 async def create_collab(request: CollabRequest):
     TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "")
     if not TURNSTILE_SECRET_KEY:
-        logger.warning(f"⚠️ TURNSTILE_SECRET_KEY is missing/empty. Skipping Turnstile verification for {request.full_name}.")
-    else:
-        try:
+        logger.error("TURNSTILE_SECRET_KEY is missing; refusing collaboration submissions.")
+        return JSONResponse(
+            status_code=503,
+            content={"success": False, "message": "Security verification is temporarily unavailable. Please try again later."}
+        )
+    if not request.turnstile_token:
+        return JSONResponse(
+            status_code=400,
+            content={"success": False, "message": "Please complete the security verification and try again."}
+        )
+    try:
             verify_data = urllib.parse.urlencode({
                 'secret': TURNSTILE_SECRET_KEY,
                 'response': request.turnstile_token
@@ -589,9 +638,9 @@ async def create_collab(request: CollabRequest):
             if not verify_res.get('success'):
                 logger.warning(f"Turnstile verification failed for {request.full_name}: {verify_res}")
                 return JSONResponse(status_code=400, content={"success": False, "message": "Security verification failed. Please try again."})
-        except Exception as e:
-            logger.error(f"Turnstile API error: {e}")
-            return JSONResponse(status_code=500, content={"success": False, "message": "Could not verify security token."})
+    except Exception as e:
+        logger.error(f"Turnstile API error: {e}")
+        return JSONResponse(status_code=503, content={"success": False, "message": "Could not verify security token. Please try again."})
 
     db = SessionLocal()
     try:
@@ -837,7 +886,7 @@ async def get_admin_visitor_stats(authenticated: bool = Depends(get_admin_auth))
         db.close()
 
 @app.get("/api/debug-db")
-async def debug_db():
+async def debug_db(authenticated: bool = Depends(get_admin_auth)):
     try:
         db = SessionLocal()
         # Check connection
@@ -857,8 +906,9 @@ async def debug_db():
             "database_type": "mysql" if DATABASE_URL and "mysql" in DATABASE_URL.lower() else "other",
             "recent_entries": entries
         }
-    except Exception as e:
-        return {"status": "error", "message": str(e)}
+    except Exception:
+        logger.exception("Database diagnostic failed.")
+        return {"status": "error", "message": "Database diagnostic unavailable."}
 
 @app.get("/api/health")
 async def health():

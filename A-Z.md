@@ -44,7 +44,7 @@ graph TD
 | `/api/admin/collabs` | `GET` | Yes (`X-Admin-Token`) | Private | `JSON` | Collaboration request archives. |
 | `/api/admin/visitors` | `GET` | Yes (`X-Admin-Token`) | Private | `JSON` | Visitor analytics metrics. |
 | `/api/admin/visitor-stats` | `GET` | Yes (`X-Admin-Token`) | Private | `JSON` | High-level metrics summaries. |
-| `/api/debug-db` | `GET` | No | Public | `JSON` | DB connectivity status check and diagnostic query. |
+| `/api/debug-db` | `GET` | Yes (`X-Admin-Token`) | Private | `JSON` | Admin-only DB connectivity diagnostic; returns a generic error on failure. |
 
 ---
 
@@ -94,4 +94,4 @@ The platform uses a standardized, client-side tracking system via `navigation.js
 - [ ] Apply format-level validation (e.g., `EmailStr` from Pydantic) to all intake endpoints.
 - [ ] Align database SSL/TLS connection parameters with native PyMySQL context requirements.
 - [ ] Implement rate-limiting rules (e.g., slowapi) on public endpoints (`/api/chat`, `/api/collab`).
-- [ ] Clean up debug/diagnostic routes (`/api/debug-db`) before production deployment.
+- [x] Protect the `/api/debug-db` diagnostic route with admin authentication and suppress raw database exception details.
