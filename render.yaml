@@ -12,6 +12,10 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       - key: FRONTEND_URL
         value: https://likith-naidu-anumakonda.online
       - key: FRONTEND_WWW_URL
