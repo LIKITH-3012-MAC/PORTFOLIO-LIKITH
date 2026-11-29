@@ -1,13 +1,17 @@
+import os
 import requests
 
 url = "https://portfolio-likith.onrender.com/api/admin/collabs"
-headers = {
-    "x-admin-token": "Mahitha"
-}
+admin_token = os.getenv("ADMIN_TOKEN", "").strip()
+
+if not admin_token:
+    raise SystemExit("Set ADMIN_TOKEN in the local environment before running this admin check.")
+
+headers = {"x-admin-token": admin_token}
 
 try:
-    response = requests.get(url, headers=headers)
+    response = requests.get(url, headers=headers, timeout=15)
     print(f"Status Code: {response.status_code}")
     print(f"Response: {response.text}")
-except Exception as e:
-    print(f"Exception: {e}")
+except requests.RequestException as exc:
+    print(f"Request failed: {exc}")
