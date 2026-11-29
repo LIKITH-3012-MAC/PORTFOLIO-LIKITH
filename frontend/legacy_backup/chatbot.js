@@ -82,13 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                             <i data-lucide="chevron-right" class="w-3 h-3 text-slate-600 group-hover:translate-x-1 transition-transform"></i>
                         </a>
-                        <a href="tel:${config.CONTACT.PHONE}" class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors group">
-                            <div class="flex items-center gap-3">
-                                <i data-lucide="phone" class="w-4 h-4 text-blue-500"></i>
-                                <span class="text-[10px] text-slate-300">Call Likith</span>
-                            </div>
-                            <i data-lucide="chevron-right" class="w-3 h-3 text-slate-600 group-hover:translate-x-1 transition-transform"></i>
-                        </a>
                         <div class="grid grid-cols-4 gap-2">
                             <a href="${config.CONTACT.GITHUB}" target="_blank" class="p-2 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10">
                                 <i data-lucide="github" class="w-4 h-4 text-white"></i>
@@ -241,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (lowerText.includes('who is') || lowerText.includes('about') || lowerText.includes('likith') || lowerText.includes('background') || lowerText === 'who is likith?' || lowerText === 'identity') {
                 offlineReply = "Likith Naidu Anumamkonda is a premium AI-ML Architect, Full Stack Systems Architect, and the Founder of SAKRA VISION. He specializes in designing autonomous AI agents, machine learning models, and building end-to-end full-stack systems with rigorous engineering discipline.";
             } else if (lowerText.includes('contact') || lowerText.includes('phone') || lowerText.includes('email') || lowerText.includes('reach') || lowerText.includes('call') || lowerText === 'collaborate') {
-                offlineReply = `You can reach Likith at ${window.APP_CONFIG.CONTACT.PRIMARY_EMAIL} or call ${window.APP_CONFIG.CONTACT.PHONE}. He is open to high-stakes collaborations.`;
+                offlineReply = `You can reach Likith at ${window.APP_CONFIG.CONTACT.PRIMARY_EMAIL} for enquiries and collaborations.`;
                 offlineCard = 'contact';
             } else if (lowerText.includes('project') || lowerText.includes('portfolio') || lowerText.includes('build') || lowerText.includes('repo') || lowerText.includes('github') || lowerText.includes('git') || lowerText === 'systems' || lowerText === 'git archive') {
                 offlineReply = "Likith has built several production-grade systems including RESOLVIT, Prometheus AI, SAKRA VISION Event Hub, and AquaSentinel AI. Check out his Engineering Archive.";
